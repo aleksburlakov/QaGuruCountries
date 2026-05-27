@@ -2,7 +2,7 @@ create extension if not exists "uuid-ossp";
 
 create schema if not exists country;
 
-create table if not exists country
+create table if not exists country.country
 (
     id UUID unique not null default uuid_generate_v1() primary key,
     country_code varchar(2) unique not null,

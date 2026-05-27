@@ -2,7 +2,9 @@ package com.burlakovav.qagurucountries.service;
 
 import com.burlakovav.qagurucountries.data.CountryEntity;
 import com.burlakovav.qagurucountries.data.CountryRepository;
-import com.burlakovav.qagurucountries.domain.Country;
+import com.burlakovav.qagurucountries.domain.CountryResponse;
+import com.burlakovav.qagurucountries.domain.CreateCountryRequest;
+import com.burlakovav.qagurucountries.domain.UpdateCountryRequest;
 import com.burlakovav.qagurucountries.exception.CountryAlreadyExistsException;
 import com.burlakovav.qagurucountries.exception.CountryNotFoundException;
 import java.util.List;
@@ -20,10 +22,10 @@ public class CountryServiceImpl implements CountryService {
   }
 
   @Override
-  public List<Country> allCountries() {
+  public List<CountryResponse> allCountries() {
     return countryRepository.findAll()
         .stream()
-        .map(countryEntity -> new Country(
+        .map(countryEntity -> new CountryResponse(
             countryEntity.getId(),
             countryEntity.getCountryCode(),
             countryEntity.getCountryName()
@@ -31,7 +33,7 @@ public class CountryServiceImpl implements CountryService {
   }
 
   @Override
-  public Country addCountry(Country country) {
+  public CountryResponse addCountry(CreateCountryRequest country) {
     if (countryRepository.existsByCountryCode(country.code())) {
       throw new CountryAlreadyExistsException(country.code(), country.name());
     }
@@ -41,20 +43,20 @@ public class CountryServiceImpl implements CountryService {
     newCountryEntity.setCountryName(country.name());
 
     CountryEntity savedCountryEntity = countryRepository.save(newCountryEntity);
-    return new Country(savedCountryEntity.getId(),
+    return new CountryResponse(savedCountryEntity.getId(),
         savedCountryEntity.getCountryCode(),
         savedCountryEntity.getCountryName());
   }
 
   @Override
-  public Country changeCountry(String countryCode, Country country) {
+  public CountryResponse changeCountry(String countryCode, UpdateCountryRequest country) {
     CountryEntity countryEntity = countryRepository
         .findByCountryCode(countryCode)
         .orElseThrow(() -> new CountryNotFoundException(countryCode));
 
     countryEntity.setCountryName(country.name());
     CountryEntity changedCountryEntity = countryRepository.save(countryEntity);
-    return new Country(changedCountryEntity.getId(),
+    return new CountryResponse(changedCountryEntity.getId(),
         changedCountryEntity.getCountryCode(),
         changedCountryEntity.getCountryName());
   }

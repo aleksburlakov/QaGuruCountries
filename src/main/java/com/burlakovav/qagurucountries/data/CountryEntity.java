@@ -13,7 +13,7 @@ import lombok.Setter;
 import org.hibernate.proxy.HibernateProxy;
 
 @Entity
-@Table(name = "country")
+@Table(schema = "country", name = "country")
 @Getter
 @Setter
 public class CountryEntity {
